@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎮 Quiz Pro Ultimate</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: linear-gradient(135deg, #0f0f0f, #1b1b2e);
+      color: white;
+      text-align: center;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.05);
+      padding: 20px;
+      margin: 15px auto;
+      width: 90%;
+      max-width: 420px;
+      border-radius: 20px;
+      box-shadow: 0 0 15px rgba(0,255,213,0.2);
+    }
+
+    h1 {
+      color: #00ffd5;
+    }
+
+    input {
+      width: 90%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      text-align: center;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+
+    button {
+      width: 95%;
+      padding: 14px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #00ffd5, #00aaff);
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .answer {
+      width: 95%;
+      padding: 12px;
+      margin: 8px auto;
+      border-radius: 12px;
+      border: none;
+      background: #222;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .answer:active {
+      background: #00ffd5;
+      color: black;
+    }
+
+    #score {
+      color: #00ffd5;
+      font-size: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🎮 Quiz Pro Ultimate</h1>
+
+<div class="card">
+
+  <input id="playerName" placeholder="👤 اكتب اسمك">
+
+  <button onclick="startGame()">ابدأ اللعبة</button>
+
+  <h2 id="question">جاهز؟ 😎</h2>
+
+  <div id="answers"></div>
+
+  <p id="score">🏆 النقاط: 0</p>
+
+</div>
+
+<script>
+
+let player = "";
+let score = 0;
+let current = 0;
+let filteredQuestions = [];
+let selectedLevel = "easy";
+
+// 📚 بنك أسئلة (قابل للتوسعة لـ 100+ سؤال)
+let questions = [
+
+  // 🟢 EASY
+  { q: "ما هي عاصمة السعودية؟", a: ["جدة","الرياض","مكة","الدمام"], c: 1, level:"easy" },
+  { q: "2 + 2 = ?", a: ["3","4","5","6"], c: 1, level:"easy" },
+  { q: "كم عدد أيام الأسبوع؟", a: ["5","6","7","8"], c: 2, level:"easy" },
+  { q: "لون السماء؟", a: ["أحمر","أزرق","أخضر","أسود"], c: 1, level:"easy" },
+  { q: "عدد الأصابع في اليد؟", a: ["4","5","6","7"], c: 1, level:"easy" },
+
+  // 🟡 MEDIUM
+  { q: "كم عدد قارات العالم؟", a: ["5","6","7","8"], c: 2, level:"medium" },
+  { q: "من مؤسس مايكروسوفت؟", a: ["جوبز","غيتس","ماسك","بيزوس"], c: 1, level:"medium" },
+  { q: "رمز الماء؟", a: ["CO2","H2O","O2","NaCl"], c: 1, level:"medium" },
+  { q: "أكبر دولة؟", a: ["الصين","روسيا","أمريكا","كندا"], c: 1, level:"medium" },
+  { q: "عملة اليابان؟", a: ["دولار","ين","يورو","روبل"], c: 1, level:"medium" },
+
+  // 🔴 HARD
+  { q: "أكبر كوكب؟", a: ["الأرض","المريخ","المشتري","الزحل"], c: 2, level:"hard" },
+  { q: "عدد عناصر الجدول الدوري؟", a: ["100","118","150","200"], c: 1, level:"hard" },
+  { q: "أسرع حيوان؟", a: ["فهد","أسد","نمر","ذئب"], c: 0, level:"hard" },
+  { q: "أول من صعد القمر؟", a: ["أرمسترونغ","ألدرين","غاغارين","كولينز"], c: 0, level:"hard" },
+  { q: "أعمق محيط؟", a: ["الهندي","الهادئ","الأطلسي","المتجمد"], c: 1, level:"hard" }
+
+];
+
+function startGame() {
+
+  player = document.getElementById("playerName").value.trim();
+
+  if (player === "") {
+    alert("⚠️ اكتب اسمك!");
+    return;
+  }
+
+  score = 0;
+  current = 0;
+
+  selectedLevel = "easy"; // تقدر تغيّرها medium / hard
+
+  filteredQuestions = questions.filter(q => q.level === selectedLevel);
+
+  // خلط عشوائي
+  filteredQuestions.sort(() => Math.random() - 0.5);
+
+  showQuestion();
+}
+
+function showQuestion() {
+
+  if (current >= filteredQuestions.length) {
+    endGame();
+    return;
+  }
+
+  let q = filteredQuestions[current];
+
+  document.getElementById("question").innerText = q.q;
+
+  let answersDiv = document.getElementById("answers");
+  answersDiv.innerHTML = "";
+
+  q.a.forEach((ans, i) => {
+    let btn = document.createElement("button");
+    btn.className = "answer";
+    btn.innerText = ans;
+
+    btn.onclick = () => {
+      if (i === q.c) score++;
+
+      current++;
+      document.getElementById("score").innerText = "🏆 النقاط: " + score;
+
+      showQuestion();
+    };
+
+    answersDiv.appendChild(btn);
+  });
+}
+
+function endGame() {
+
+  let result = "";
+
+  if (score >= 4) result = "🔥 Genius";
+  else if (score >= 2) result = "😎 Good";
+  else result = "😅 Try Again";
+
+  document.getElementById("question").innerText =
+    "🎉 انتهت اللعبة " + player;
+
+  document.getElementById("answers").innerHTML = "";
+
+  document.getElementById("score").innerText =
+    "🏆 نتيجتك: " + score + " | " + result;
+}
+
+</script>
+
+</body>
+</html>
